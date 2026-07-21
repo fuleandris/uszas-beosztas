@@ -289,12 +289,13 @@ function renderList() {
 function buildCard(r) {
   const card = document.createElement("div");
   card.className = "event-card";
-  card.addEventListener("click", () => openForm(r));
 
   const chipsHtml = CFG.PARTICIPANTS.map((p) => {
     const on = r[p.key];
     return `<span class="chip ${on ? "on" : ""}">${p.label}</span>`;
   }).join("");
+
+  const isSynced = !!(r.eventMap && r.eventMap[userEmail]);
 
   card.innerHTML = `
     <div class="row-top">
@@ -303,9 +304,52 @@ function buildCard(r) {
     </div>
     ${r.location ? `<div class="location">📍 ${escapeHtml(r.location)}</div>` : ""}
     <div class="chips">${chipsHtml}</div>
-    ${r.synced ? `<div class="sync-badge">✓ naptárba szinkronizálva</div>` : ""}
+    <div class="card-footer">
+      <span class="sync-status">${isSynced ? "✓ a Te naptáradban szerepel" : "Még nincs a naptáradban"}</span>
+      <button type="button" class="btn-sync ${isSynced ? "is-synced" : ""}">${isSynced ? "🔄 Frissítés" : "📅 Naptárba teszem"}</button>
+    </div>
   `;
+
+  // A kártya törzsére kattintva szerkesztés nyílik (adatok módosítása).
+  card.addEventListener("click", () => openForm(r));
+
+  // A szinkron gomb önálló, kártya-kattintástól független művelet.
+  const syncBtn = card.querySelector(".btn-sync");
+  syncBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    handleCardSyncClick(r, syncBtn);
+  });
+
   return card;
+}
+
+async function handleCardSyncClick(row, btn) {
+  if (!navigator.onLine) {
+    showToast("Nincs internetkapcsolat — a naptárba tétel csak online lehetséges.");
+    return;
+  }
+
+  const error = validateForm(row.start, row.end);
+  if (error) {
+    showToast(error);
+    return;
+  }
+
+  const originalLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Szinkronizálás…";
+
+  try {
+    await syncCalendarForRow(row, row, row.rowNumber);
+    showToast("Bekerült / frissült a naptáradban ✓");
+    await loadSheetData();
+    renderList();
+  } catch (err) {
+    console.error(err);
+    showToast("Hiba a naptárba tétel közben: " + err.message);
+    btn.disabled = false;
+    btn.textContent = originalLabel;
+  }
 }
 
 function escapeHtml(str) {
@@ -422,10 +466,9 @@ async function handleSave() {
       note: el.fNote.value.trim()
     };
 
-    const rowNumber = await saveRowToSheet(formRow, editingRow);
-    await syncCalendarForRow(formRow, editingRow, rowNumber);
+    await saveRowToSheet(formRow, editingRow);
 
-    showToast("Mentve és szinkronizálva a naptáradba ✓");
+    showToast("Mentve ✓ (a naptáradba a kártyán lévő gombbal teheted be)");
     closeForm();
     await loadSheetData();
     renderList();

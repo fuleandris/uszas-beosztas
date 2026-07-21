@@ -4,7 +4,7 @@
 //  a hálózaton keresztül mennek, ezeket a service worker nem cache-eli.
 // ============================================================================
 
-const CACHE_NAME = "uszas-beosztas-v1";
+const CACHE_NAME = "uszas-beosztas-v2";
 
 const APP_SHELL = [
   "./",
