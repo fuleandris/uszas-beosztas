@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Úszás beosztás</title>
+<meta name="theme-color" content="#1B4B5A">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-text">
+        <p class="eyebrow">Családi medence-napló</p>
+        <h1>Úszás beosztás</h1>
+      </div>
+      <div id="auth-area" class="auth-area">
+        <button id="btn-signin" class="btn btn-coral">Bejelentkezés Google fiókkal</button>
+        <div id="user-chip" class="user-chip hidden">
+          <span id="user-email"></span>
+          <button id="btn-signout" class="btn-link">Kijelentkezés</button>
+        </div>
+      </div>
+    </div>
+    <svg class="wave-divider" viewBox="0 0 1200 60" preserveAspectRatio="none">
+      <path d="M0,30 C150,60 350,0 600,30 C850,60 1050,0 1200,30 L1200,60 L0,60 Z" fill="var(--foam)"></path>
+    </svg>
+  </header>
+
+  <main id="main-content" class="main-content">
+
+    <div id="signed-out-state" class="empty-state">
+      <div class="empty-icon">🌊</div>
+      <h2>Jelentkezz be a folytatáshoz</h2>
+      <p>A beosztás megtekintéséhez és szerkesztéséhez Google fiókos bejelentkezés szükséges.
+         Minden esemény a Te saját Google Naptáradba kerül szinkronizálásra.</p>
+    </div>
+
+    <div id="loading-state" class="empty-state hidden">
+      <div class="spinner"></div>
+      <p>Betöltés…</p>
+    </div>
+
+    <div id="offline-banner" class="offline-banner hidden">
+      Nincs internetkapcsolat — a lista a legutóbb betöltött adatokat mutatja.
+      Mentés csak online állapotban lehetséges.
+    </div>
+
+    <section id="list-section" class="list-section hidden">
+      <div id="upcoming-list" class="card-list"></div>
+
+      <details id="past-wrapper" class="past-wrapper hidden">
+        <summary>Korábbi alkalmak</summary>
+        <div id="past-list" class="card-list past"></div>
+      </details>
+
+      <div id="empty-list-msg" class="empty-state hidden">
+        <div class="empty-icon">🏊</div>
+        <h2>Még nincs rögzített alkalom</h2>
+        <p>Koppints a lenti "+" gombra egy új úszás-alkalom felvételéhez.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <button id="btn-fab" class="fab hidden" aria-label="Új alkalom">+</button>
+
+</div>
+
+<!-- ===================== FORM MODAL ===================== -->
+<div id="form-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-backdrop"></div>
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h2 id="form-title">Új alkalom</h2>
+      <button id="btn-close-form" class="btn-icon" aria-label="Bezárás">✕</button>
+    </div>
+
+    <form id="event-form" class="event-form">
+      <div id="form-error" class="form-error hidden"></div>
+
+      <label class="field">
+        <span>Kezdés</span>
+        <input type="datetime-local" id="f-start" required>
+      </label>
+
+      <label class="field">
+        <span>Befejezés</span>
+        <input type="datetime-local" id="f-end" required>
+      </label>
+
+      <label class="field">
+        <span>Helyszín</span>
+        <input type="text" id="f-location" placeholder="pl. Városi Uszoda">
+      </label>
+
+      <div class="field">
+        <span>Ki ér rá?</span>
+        <div id="participant-toggles" class="toggle-grid"></div>
+      </div>
+
+      <label class="field">
+        <span>Megjegyzés</span>
+        <textarea id="f-note" rows="3" placeholder="Opcionális"></textarea>
+      </label>
+
+      <div class="form-actions">
+        <button type="button" id="btn-cancel-form" class="btn btn-ghost">Mégse</button>
+        <button type="submit" id="btn-save-form" class="btn btn-coral">Mentés</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
